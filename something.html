@@ -1,0 +1,874 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Um pequeno gesto</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #000;
+  --title: #ffe3c2;
+  --sub: #e9cfe6;
+  --paper: rgba(255,255,255,0.045);
+  --pink: #ff8fb8;
+  --blue: #7fb0ff;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: #f4eaf2;
+}
+
+body {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  overflow-x: hidden;
+}
+
+#stars {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#gate {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.2rem;
+  transition: opacity 1.2s ease, visibility 1.2s;
+}
+
+#gate.gone {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.flip {
+  width: min(94vw, 680px);
+  aspect-ratio: 16 / 9.4;
+  min-height: 360px;
+  perspective: 1400px;
+  transform: rotate(-1.6deg);
+  transition: transform 1.2s ease;
+}
+
+#gate.gone .flip {
+  transform: rotate(0deg) scale(1.1);
+}
+
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.4,0.1,0.2,1);
+}
+
+.flip.turned .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.card {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  padding: clamp(12px,2.4vw,18px);
+  border-radius: 18px;
+  background: repeating-linear-gradient(
+    135deg,
+    #cf3340 0 16px,
+    #fbfbfa 16px 32px
+  );
+  box-shadow: 0 18px 50px rgba(255,255,255,0.07);
+}
+
+.card.back {
+  transform: rotateY(180deg);
+}
+
+.card-inner {
+  position: relative;
+  height: 100%;
+  border-radius: 6px;
+  background: #f6f5f1;
+  box-shadow: inset 0 0 0 1px rgba(160,60,60,0.25),
+              inset 0 0 40px rgba(120,90,60,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: #5a3a3f;
+}
+
+.card-to {
+  position: absolute;
+  top: 0.9rem;
+  left: 1.3rem;
+  margin: 0;
+  font-size: clamp(1.15rem,3.2vw,1.5rem);
+  font-style: italic;
+}
+
+.card-hint {
+  margin: 0;
+  font-size: clamp(1rem,2.6vw,1.2rem);
+  font-style: italic;
+  color: #8a6168;
+}
+
+.stamp {
+  position: relative;
+  width: 144px;
+  height: 176px;
+  padding: 8px;
+  border: 0;
+  cursor: pointer;
+  background: radial-gradient(circle,transparent 0 5px,#fffdf8 5.5px);
+  background-size: 16px 16px;
+  background-position: -8px -8px;
+  filter: drop-shadow(0 5px 7px rgba(0,0,0,0.3));
+  transition: transform 0.25s ease;
+}
+
+.stamp:hover,
+.stamp:focus-visible {
+  transform: translateY(-4px) rotate(1.5deg);
+  outline: none;
+}
+
+.stamp-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  background: linear-gradient(160deg,#ffe3ee 0%,#ffd0e0 55%,#dbe8ff 100%);
+  box-shadow: inset 0 0 0 2px #fffdf8,
+              inset 0 0 0 3px rgba(207,51,64,0.55);
+  font: italic 500 1.05rem "Cormorant Garamond",Georgia,serif;
+  color: #a02a45;
+}
+
+.stamp-face svg {
+  width: 62px;
+  height: 62px;
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+.flip-btn {
+  position: absolute;
+  bottom: 0.7rem;
+  right: 1rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(160,60,70,0.55);
+  background: rgba(255,255,255,0.7);
+  color: #8c2a3a;
+  font: italic 500 1.05rem "Cormorant Garamond",Georgia,serif;
+  cursor: pointer;
+}
+
+.flip-btn:hover,
+.flip-btn:focus-visible {
+  background: #fff;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(207,51,64,0.35);
+}
+
+.back-inner {
+  flex-direction: row;
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  padding: 1.1rem 1.3rem 2.8rem;
+  overflow: auto;
+}
+
+.back-msg {
+  flex: 1.5;
+  padding-right: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+}
+
+.back-msg p {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.02rem,2.5vw,1.28rem);
+  line-height: 1.4;
+  font-style: italic;
+}
+
+.back-msg .to {
+  font-size: clamp(1.25rem,3vw,1.6rem);
+  color: #b02a47;
+}
+
+.back-msg .sig {
+  margin: 0.3rem 0 0;
+  text-align: right;
+  font-size: clamp(1.2rem,3vw,1.5rem);
+  color: #b02a47;
+}
+
+.back-side {
+  flex: 1;
+  border-left: 1px solid rgba(120,80,80,0.35);
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  justify-content: center;
+}
+
+.stamp-box {
+  align-self: flex-end;
+  width: 54px;
+  height: 66px;
+  border: 1.5px dashed rgba(120,80,80,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(176,42,71,0.6);
+  font-size: 1.3rem;
+}
+
+.addr {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  font-style: italic;
+  font-size: 1.15rem;
+}
+
+.addr span {
+  border-bottom: 1px solid rgba(120,80,80,0.35);
+  padding-bottom: 0.15rem;
+}
+
+.postmark {
+  position: absolute;
+  right: calc(50% - 104px);
+  top: calc(50% - 22px);
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 2px solid rgba(70,70,80,0.4);
+  transform: rotate(-14deg);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: italic 500 0.82rem/1.1 "Cormorant Garamond",Georgia,serif;
+  color: rgba(70,70,80,0.5);
+}
+
+.postmark::before,
+.postmark::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: 70px;
+  height: 12px;
+  margin-left: 2px;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(70,70,80,0.4) 0 2px,
+    transparent 2px 6px
+  );
+}
+
+.postmark::before { top: 18px; }
+.postmark::after { top: 38px; }
+
+main {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(240px,1fr) minmax(320px,540px) minmax(240px,1fr);
+  gap: 2rem;
+  align-items: center;
+  padding: 2rem clamp(1rem,3vw,3rem);
+}
+
+.center { text-align: center; }
+
+canvas#bouquet {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  aspect-ratio: 520 / 560;
+  display: block;
+  margin: 0 auto;
+}
+
+h1 {
+  font: 700 clamp(2.6rem,6vw,4rem) "Playfair Display",Georgia,serif;
+  color: var(--title);
+  margin: 0.2rem 0 0;
+  text-shadow: 0 0 22px rgba(255,190,140,0.55);
+}
+
+h1 .heart {
+  display: inline-block;
+  animation: beat 1.6s ease-in-out infinite;
+}
+
+@keyframes beat {
+  0%,100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+
+.sub {
+  margin: 0.4rem 0 0;
+  font-size: 1.35rem;
+  color: var(--sub);
+  font-style: italic;
+}
+
+.letter {
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 1.6rem 1.7rem;
+  max-height: 82vh;
+  overflow-y: auto;
+  line-height: 1.55;
+  font-size: 1.28rem;
+  scrollbar-width: thin;
+}
+
+.letter.left {
+  border: 1px solid rgba(255,143,184,0.35);
+  box-shadow: 0 0 40px rgba(255,143,184,0.08);
+}
+
+.letter.right {
+  border: 1px solid rgba(127,176,255,0.35);
+  box-shadow: 0 0 40px rgba(127,176,255,0.08);
+}
+
+.letter h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.7rem;
+  font-style: italic;
+}
+
+.letter.left h2 { color: var(--pink); }
+.letter.right h2 { color: var(--blue); }
+
+.letter p { margin: 0 0 0.9rem; }
+
+.letter .sign {
+  text-align: right;
+  font-style: italic;
+  margin-bottom: 0;
+}
+
+#music {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+#music:focus-visible {
+  outline: 2px solid var(--title);
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .center { order: -1; }
+  .letter { max-height: none; }
+}
+
+@media (max-width: 560px) {
+  .back-side { display: none; }
+  .back-msg { padding-right: 0; }
+  .flip { min-height: 300px; }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<div id="gate">
+  <div class="flip" id="flip">
+    <div class="flip-inner">
+
+      <div class="card front" id="front">
+        <div class="card-inner">
+
+          <p class="card-to">Para alguém especial,</p>
+
+          <button id="openBtn" class="stamp" type="button" aria-label="Abrir surpresa">
+            <span class="stamp-face">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-7.5-4.6-9.6-9.4C1 8.4 2.7 5 6 5c2.2 0 3.6 1.2 4.4 2.5.4.6 1.3.6 1.7 0C12.9 6.2 14.3 5 16.5 5c3.3 0 5 3.4 3.6 6.6C19.5 16.4 12 21 12 21z" fill="#e0243f" stroke="#b01530" stroke-width="1"/>
+              </svg>
+              Com carinho
+            </span>
+          </button>
+
+          <p class="card-hint">Toque no selo para abrir</p>
+
+          <div class="postmark" aria-hidden="true">
+            com<br>carinho<br>para si
+          </div>
+
+          <button type="button" class="flip-btn" id="turnOver">
+            Virar postal
+          </button>
+
+        </div>
+      </div>
+
+      <div class="card back" id="back" inert>
+        <div class="card-inner back-inner">
+
+          <div class="back-msg">
+            <p class="to">Olá! Sogrinha :)</p>
+            <p>Embora ainda não tenhamos tido a oportunidade de nos conhecer pessoalmente, gostava de lhe deixar umas palavras especiais.</p>
+            <p>Quero agradecer-lhe por ter criado uma pessoa tão incrível como a Matilde. Ela é alguém muito especial para mim, alguém que consegue tornar os meus dias melhores e que tem um lugar enorme no meu coração.</p>
+            <p>Sei que a Matilde é muito importante para si, e quero que saiba que também é muito importante para mim. Gosto imenso dela e espero continuar a fazê-la feliz, a apoiá-la e a estar ao seu lado.</p>
+            <p>Espero que um dia tenhamos a oportunidade de nos conhecer pessoalmente.</p>
+            <p class="sig">Com carinho, Simão ❤️</p>
+          </div>
+
+          <div class="back-side" aria-hidden="true">
+            <div class="stamp-box">✿</div>
+            <div class="addr">
+              <span>Para: Sogra :)</span>
+              <span>De: Simão</span>
+              <span>Com estima e carinho</span>
+            </div>
+          </div>
+
+          <button type="button" class="flip-btn" id="turnBack">
+            Voltar
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <article class="letter left">
+    <h2>Sobre a Matilde,</h2>
+    <p>A Matilde é uma pessoa muito especial para mim. Tem uma maneira única de tornar os meus dias melhores e de me fazer sorrir, mesmo quando as coisas não correm tão bem.</p>
+    <p>Admiro muito a pessoa que ela é e valorizo cada momento, cada conversa e cada sorriso que partilhamos.</p>
+    <p>É alguém que quero continuar a apoiar, respeitar e fazer feliz.</p>
+    <p class="sign">Com carinho, Simão</p>
+  </article>
+
+  <section class="center">
+    <canvas id="bouquet" width="520" height="560" aria-label="Um ramo de rosas vermelhas e brancas"></canvas>
+    <h1>Um pequeno gesto <span class="heart">✿</span></h1>
+    <p class="sub">Feito com carinho, especialmente para si.</p>
+  </section>
+
+  <article class="letter right">
+    <h2>Um desejo especial,</h2>
+    <p>Espero que a Matilde continue a ter muitos motivos para sorrir e que nunca lhe faltem felicidade, amor e pessoas que a apoiem.</p>
+    <p>Quero continuar a estar presente na vida dela, a apoiá-la nos bons e nos maus momentos e a fazê-la sentir-se especial.</p>
+    <p>Espero também que um dia tenhamos a oportunidade de nos conhecer pessoalmente.</p>
+    <p class="sign">Tudo de bom, Simão</p>
+  </article>
+
+</main>
+
+<audio id="song" src="SomethingAboutUs.mp3" loop preload="auto"></audio>
+<button id="music" type="button" aria-label="Pausar música" title="Música">♪</button>
+
+<script>
+(function () {
+
+  const SONG_START = 19;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Céu estrelado ----------
+
+  const sc = document.getElementById("stars");
+  const sx = sc.getContext("2d");
+  let stars = [];
+
+  function sizeSky() {
+    const d = window.devicePixelRatio || 1;
+    sc.width = innerWidth * d;
+    sc.height = innerHeight * d;
+    sx.setTransform(d,0,0,d,0,0);
+
+    stars = Array.from({length:110}, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: Math.random() * 1.2 + 0.2,
+      p: Math.random() * 6.28,
+      s: Math.random() * 0.02 + 0.005
+    }));
+  }
+
+  sizeSky();
+  addEventListener("resize",sizeSky);
+
+  // ---------- Rosas vermelhas e brancas ----------
+
+  const palettes = {
+    red: {
+      deep: "#650018",
+      base: "#c41230",
+      light: "#ff7180",
+      spot: "#79001b"
+    },
+    white: {
+      deep: "#aaa0a0",
+      base: "#fffafa",
+      light: "#ffffff",
+      spot: "#d8bfc5"
+    }
+  };
+
+  const W = 520;
+  const H = 560;
+  const baseX = W / 2;
+  const baseY = H - 14;
+
+  const flowers = [
+    {x:260,y:98,s:0.72,c:"red",rot:0.10,d:0.00},
+    {x:150,y:175,s:0.88,c:"white",rot:-0.25,d:0.12},
+    {x:372,y:168,s:0.90,c:"red",rot:0.28,d:0.20},
+    {x:262,y:255,s:1.22,c:"white",rot:0.05,d:0.30},
+    {x:118,y:335,s:0.98,c:"red",rot:-0.5,d:0.42},
+    {x:404,y:338,s:1.00,c:"white",rot:0.5,d:0.52},
+    {x:210,y:410,s:0.78,c:"red",rot:-0.2,d:0.62},
+    {x:322,y:415,s:0.80,c:"white",rot:0.25,d:0.70}
+  ];
+
+  const bc = document.getElementById("bouquet");
+  const bx = bc.getContext("2d");
+
+  (function () {
+    const d = Math.min(window.devicePixelRatio || 1,2);
+    bc.width = W * d;
+    bc.height = H * d;
+    bx.setTransform(d,0,0,d,0,0);
+  })();
+
+  const ease = t => 1-Math.pow(1-Math.min(Math.max(t,0),1),3);
+
+  function rose(f,t,time) {
+    const k = ease(t);
+    if (k <= 0) return;
+
+    const pal = palettes[f.c];
+
+    const sway = reduceMotion
+      ? 0
+      : Math.sin(time*0.8+f.x)*0.03;
+
+    bx.save();
+    bx.translate(f.x,f.y);
+    bx.rotate(f.rot+sway);
+    bx.scale(f.s*k,f.s*k);
+    bx.globalAlpha = Math.min(1,k*1.4);
+
+    // Base da rosa
+    const base = bx.createRadialGradient(0,0,3,0,0,75);
+    base.addColorStop(0,pal.deep);
+    base.addColorStop(0.7,pal.base);
+    base.addColorStop(1,pal.light);
+
+    bx.beginPath();
+    bx.arc(0,0,55,0,Math.PI*2);
+    bx.fillStyle = base;
+    bx.fill();
+
+    // Pétalas sobrepostas
+    const layers = [
+      {count:7,radius:36,size:39,angle:0.2},
+      {count:6,radius:25,size:31,angle:0.7},
+      {count:5,radius:14,size:23,angle:0.3},
+      {count:4,radius:5,size:15,angle:0.8}
+    ];
+
+    layers.forEach(layer => {
+      for(let i=0;i<layer.count;i++) {
+        const a = i*(Math.PI*2/layer.count)+layer.angle;
+
+        const x = Math.cos(a)*layer.radius;
+        const y = Math.sin(a)*layer.radius;
+
+        bx.save();
+        bx.translate(x,y);
+        bx.rotate(a+Math.PI/2);
+
+        const g = bx.createLinearGradient(0,-layer.size,0,layer.size);
+
+        g.addColorStop(0,pal.light);
+        g.addColorStop(0.45,pal.base);
+        g.addColorStop(1,pal.deep);
+
+        bx.beginPath();
+        bx.moveTo(0,0);
+
+        bx.bezierCurveTo(
+          -layer.size*0.9,-layer.size*0.7,
+          -layer.size*0.8,-layer.size*1.3,
+          0,-layer.size
+        );
+
+        bx.bezierCurveTo(
+          layer.size*0.8,-layer.size*1.3,
+          layer.size*0.9,-layer.size*0.7,
+          0,0
+        );
+
+        bx.fillStyle = g;
+        bx.fill();
+
+        bx.strokeStyle = f.c === "white"
+          ? "rgba(160,110,120,0.3)"
+          : "rgba(255,200,210,0.35)";
+
+        bx.lineWidth = 1;
+        bx.stroke();
+
+        bx.restore();
+      }
+    });
+
+    // Centro enrolado
+    bx.beginPath();
+
+    for(let i=0;i<90;i++) {
+      const a = i*0.16;
+      const r = 1+i*0.075;
+
+      const x = Math.cos(a)*r;
+      const y = Math.sin(a)*r;
+
+      if(i===0) bx.moveTo(x,y);
+      else bx.lineTo(x,y);
+    }
+
+    bx.strokeStyle = pal.deep;
+    bx.lineWidth = 3;
+    bx.lineCap = "round";
+    bx.stroke();
+
+    bx.restore();
+  }
+
+  // ---------- Caules ----------
+
+  function stem(f,t,time) {
+    const k = ease(t*1.6);
+    if (k <= 0) return;
+
+    const sway = reduceMotion
+      ? 0
+      : Math.sin(time*0.8+f.x)*3;
+
+    const tx = baseX+(f.x-baseX)*k;
+    const ty = baseY+(f.y-baseY)*k;
+
+    const cx = baseX+(f.x-baseX)*0.25;
+    const cy = baseY-(baseY-f.y)*0.6;
+
+    bx.beginPath();
+    bx.moveTo(baseX,baseY);
+    bx.quadraticCurveTo(cx,cy,tx+sway,ty);
+
+    bx.strokeStyle = "#3f9e4f";
+    bx.lineWidth = 3;
+    bx.lineCap = "round";
+    bx.stroke();
+  }
+
+  // ---------- Folhas ----------
+
+  function leaves() {
+    const ls = [
+      [-1,0.9,150],
+      [1,0.9,150],
+      [-1,0.6,105],
+      [1,0.6,105],
+      [-1,1.1,60],
+      [1,1.1,60]
+    ];
+
+    ls.forEach(([dir,s,ang]) => {
+      bx.save();
+      bx.translate(baseX,baseY);
+      bx.rotate(dir*(ang-90)*Math.PI/180);
+
+      bx.beginPath();
+      bx.moveTo(0,0);
+
+      bx.bezierCurveTo(14*s,-40*s,10*s,-95*s,0,-120*s);
+      bx.bezierCurveTo(-10*s,-95*s,-14*s,-40*s,0,0);
+
+      const g = bx.createLinearGradient(0,0,0,-120*s);
+      g.addColorStop(0,"#1f6b33");
+      g.addColorStop(1,"#56c46d");
+
+      bx.fillStyle = g;
+      bx.fill();
+      bx.restore();
+    });
+  }
+
+  // ---------- Animação ----------
+
+  let start = null;
+  let bloomOn = false;
+  let bloomStart = 0;
+
+  function frame(now) {
+    if (start === null) start = now;
+
+    const time = (now-start)/1000;
+
+    // Estrelas
+    sx.clearRect(0,0,innerWidth,innerHeight);
+
+    stars.forEach(s => {
+      const a = reduceMotion
+        ? 0.7
+        : 0.35+0.65*Math.abs(Math.sin(s.p+time*s.s*60));
+
+      sx.globalAlpha = a;
+      sx.fillStyle = "#fff";
+
+      sx.beginPath();
+      sx.arc(s.x,s.y,s.r,0,6.28);
+      sx.fill();
+    });
+
+    sx.globalAlpha = 1;
+
+    // Bouquet
+    bx.clearRect(0,0,W,H);
+
+    const bt = bloomOn
+      ? (reduceMotion ? 5 : (now-bloomStart)/1000)
+      : 0;
+
+    if (bloomOn) {
+      leaves();
+
+      flowers.forEach(f => {
+        stem(f,(bt-f.d)/1.4,time);
+      });
+
+      flowers.slice()
+        .sort((a,b) => a.y-b.y)
+        .forEach(f => {
+          rose(f,(bt-f.d-0.25)/1.6,time);
+        });
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+
+  // ---------- Postal e música ----------
+
+  const gate = document.getElementById("gate");
+  const song = document.getElementById("song");
+  const btn = document.getElementById("music");
+
+  document.getElementById("openBtn").addEventListener("click",() => {
+    gate.classList.add("gone");
+
+    bloomOn = true;
+    bloomStart = performance.now();
+
+    song.volume = 0.8;
+    song.currentTime = SONG_START;
+
+    song.play().catch(() => {
+      btn.textContent = "▶";
+      btn.setAttribute("aria-label","Reproduzir música");
+    });
+  });
+
+  btn.addEventListener("click",() => {
+    if (song.paused) {
+      song.play();
+      btn.textContent = "♪";
+      btn.setAttribute("aria-label","Pausar música");
+    } else {
+      song.pause();
+      btn.textContent = "▶";
+      btn.setAttribute("aria-label","Reproduzir música");
+    }
+  });
+
+  // Virar o postal
+  const flip = document.getElementById("flip");
+  const front = document.getElementById("front");
+  const back = document.getElementById("back");
+
+  function turn(toBack) {
+    flip.classList.toggle("turned",toBack);
+    back.inert = !toBack;
+    front.inert = toBack;
+  }
+
+  document.getElementById("turnOver").addEventListener("click",() => {
+    turn(true);
+  });
+
+  document.getElementById("turnBack").addEventListener("click",() => {
+    turn(false);
+  });
+
+})();
+</script>
+
+</body>
+</html>
+feito por: Simão Silva Rodrigues
